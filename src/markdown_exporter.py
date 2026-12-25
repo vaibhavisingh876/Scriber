@@ -1,12 +1,20 @@
 import datetime
 import os
 
+
+def _format_ts(seconds) -> str:
+    total = int(float(seconds))
+    hours, rem = divmod(total, 3600)
+    minutes, secs = divmod(rem, 60)
+    return f"{hours:d}:{minutes:02d}:{secs:02d}" if hours else f"{minutes:02d}:{secs:02d}"
+
+
 def minutes_to_markdown(minutes_obj, output_dir="."):
     """
     Save meeting minutes to markdown file.
     """
     title = minutes_obj.get("title") or "Meeting Minutes"
-    safe_title = "".join(c for c in title if c.isalnum() or c in (" ", "-", "_")).strip()
+    safe_title = "".join(c for c in title if c.isalnum() or c in (" ", "-", "_")).strip() or "Meeting Minutes"
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M")
     filename = f"{safe_title}_{timestamp}.md"
     out_path = os.path.join(output_dir, filename)
@@ -20,7 +28,7 @@ def minutes_to_markdown(minutes_obj, output_dir="."):
             md.append(f"- {a}")
         md.append("\n")
     md.append("## Summary\n")
-    md.append(minutes_obj.get("summary","") + "\n")
+    md.append(minutes_obj.get("summary", "") + "\n")
     md.append("## Decisions\n")
     for d in minutes_obj.get("decisions", []):
         md.append(f"- {d}")
@@ -29,13 +37,21 @@ def minutes_to_markdown(minutes_obj, output_dir="."):
         if isinstance(ai, dict):
             task = ai.get("task") or ""
             owner = ai.get("owner") or "Unassigned"
-            due = ai.get("due") or ""
-            md.append(f"- **{task}** — Owner: {owner} — Due: {due}")
+            due = ai.get("due") or "Not specified"
+            md.append(f"- **{task}** - Owner: {owner} - Due: {due}")
         else:
             md.append(f"- {ai}")
     md.append("\n---\n")
     md.append("### Full Transcript\n```\n")
-    md.append(minutes_obj.get("_transcript",""))
+    segments = minutes_obj.get("_segments") or []
+    if segments:
+        for segment in segments:
+            start = _format_ts(segment.get("start", 0))
+            text = str(segment.get("text", "")).strip()
+            if text:
+                md.append(f"[{start}] {text}")
+    else:
+        md.append(minutes_obj.get("_transcript", ""))
     md.append("\n```\n")
 
     with open(out_path, "w", encoding="utf-8") as f:
