@@ -1,5 +1,4 @@
 
-import os
 import json
 from dotenv import load_dotenv
 from google import genai
@@ -14,6 +13,29 @@ try:
 except Exception as e:
     print(f"Error initializing Gemini client: {e}")
     client = None
+
+
+def _parse_minutes(text: str, transcript: str) -> dict:
+    """Parse Gemini's JSON response (tolerating ```json fences) and fill missing fields."""
+    text = (text or "").strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end > start:
+        text = text[start:end + 1]
+
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("Response is not a JSON object")
+
+    minutes = {
+        "title": data.get("title") or "Meeting Minutes",
+        "summary": data.get("summary") or "",
+        "attendees": data.get("attendees") if isinstance(data.get("attendees"), list) else [],
+        "decisions": data.get("decisions") if isinstance(data.get("decisions"), list) else [],
+        "action_items": data.get("action_items") if isinstance(data.get("action_items"), list) else [],
+        "_transcript": transcript,
+    }
+    return minutes
+
 
 def generate_meeting_minutes(transcript: str) -> dict:
     """
@@ -48,10 +70,8 @@ def generate_meeting_minutes(transcript: str) -> dict:
         
         # Parse the JSON string from the response
         try:
-            minutes_dict = json.loads(response.text)
-            minutes_dict["_transcript"] = transcript 
-            return minutes_dict
-        except json.JSONDecodeError:
+            return _parse_minutes(response.text, transcript)
+        except (json.JSONDecodeError, ValueError):
             return {"title": "Error", "summary": f"Gemini API returned unparsable JSON: {response.text}", "decisions": [], "action_items": [], "attendees": [], "_transcript": transcript}
             
     except APIError as e:

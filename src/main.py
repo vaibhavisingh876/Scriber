@@ -7,7 +7,11 @@ from markdown_exporter import minutes_to_markdown
 load_dotenv()  # load .env file for API keys
 
 print("=== Meeting Summarizer ===")
-audio_path = input("Enter your audio file path (mp3, wav, m4a, webm, mp4 etc.):\n> ").strip()
+audio_path = input("Enter your audio file path (mp3, wav, m4a, webm, mp4 etc.):\n> ").strip().strip('"')
+
+if not os.path.isfile(audio_path):
+    print(f"\n❌ Audio file not found: {audio_path}")
+    raise SystemExit(1)
 
 print("\n[STEP 1] Transcribing audio... please wait...")
 transcript = transcribe_audio(audio_path)

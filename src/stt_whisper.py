@@ -1,7 +1,8 @@
+import os
 import whisper
 
-# Load model once
-model = whisper.load_model("small")  
+# Load model once (override with WHISPER_MODEL in .env)
+model = whisper.load_model(os.getenv("WHISPER_MODEL", "small"))
 
 def transcribe_audio(audio_path: str) -> str:
     """
