@@ -65,7 +65,7 @@ def split_audio(
                 "-ss", f"{start:.3f}", "-i", str(audio_path),
                 "-t", f"{end - start:.3f}", "-vn",
                 "-ar", "16000", "-ac", "1", "-map", "0:a:0",
-                "-c:a", "flac", out_path,
+                "-c:a", "flac", "-sample_fmt", "s16", out_path,
             ],
             capture_output=True,
             text=True,
