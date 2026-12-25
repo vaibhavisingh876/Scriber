@@ -52,6 +52,17 @@ python src/web.py
 
 Open **http://127.0.0.1:8000** and upload an audio file (click or drag & drop). It uses the same pipeline and shows the generated minutes below; no signup, no database, no extra framework. Uploads are processed in a temporary folder and deleted after the request. Set `PORT` to change the port.
 
+## Deploy on Render (free)
+
+The repo includes `render.yaml` for a free Render web service:
+
+1. Push this repo to GitHub.
+2. Open `https://render.com/deploy?repo=https://github.com/vaibhavisingh876/meeting_summarizer` and sign in with GitHub.
+3. When prompted, paste `GROQ_API_KEY` (it is never stored in the repo).
+4. Render runs `pip install -r requirements.txt` and `python src/web.py` on `0.0.0.0` with its `PORT`.
+
+Free instances sleep after 15 minutes without traffic and cold-start on the next request; `HOST` and `PORT` are read from the environment. Uploads over the default 100MB cap are rejected (`MAX_UPLOAD_MB`).
+
 ## How it works (points to defend)
 
 ### 1. Chunked speech-to-text (`src/audio.py`, `src/stt_whisper.py`)
@@ -124,6 +135,8 @@ Open **http://127.0.0.1:8000** and upload an audio file (click or drag & drop). 
 | `NO_CACHE` | unset | Set `1` to disable caching |
 | `FFMPEG_BIN` | bundled `imageio-ffmpeg` | Custom ffmpeg executable path |
 | `PORT` | `8000` | Port for `src/web.py` UI |
+| `HOST` | `127.0.0.1` (Render: `0.0.0.0`) | Bind address for `src/web.py` UI |
+| `MAX_UPLOAD_MB` | `100` | Max audio upload size for the web UI |
 
 ## Tradeoffs / limitations
 

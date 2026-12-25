@@ -12,7 +12,8 @@ from summarizer_gpt import generate_meeting_minutes
 from utils import log
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 ALLOWED_EXTENSIONS = {".mp3", ".wav", ".m4a", ".webm", ".mp4", ".flac", ".ogg", ".mpga", ".mpeg"}
 
 
@@ -85,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"ok": False, "error": "Empty upload"})
             return
         if length > MAX_UPLOAD_BYTES:
-            self._json(413, {"ok": False, "error": "File too large (max 200MB)"})
+            self._json(413, {"ok": False, "error": f"File too large (max {MAX_UPLOAD_MB}MB)"})
             return
 
         try:
@@ -146,8 +147,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(os.getenv("PORT", "8000"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    log(f"Meeting Summarizer UI: http://127.0.0.1:{port}")
+    host = os.getenv("HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((host, port), Handler)
+    shown_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    log(f"Meeting Summarizer UI: http://{shown_host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
