@@ -85,7 +85,7 @@ def text_sha256(text: str) -> str:
 
 
 def cache_dir() -> Path:
-    path = Path(os.getenv("CACHE_DIR", Path.home() / ".cache" / "meeting_summarizer"))
+    path = Path(os.getenv("CACHE_DIR", Path.home() / ".cache" / "scriber"))
     path.mkdir(parents=True, exist_ok=True)
     return path
 

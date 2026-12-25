@@ -15,7 +15,7 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 
-    print("=== Meeting Summarizer ===")
+    print("=== Scriber ===")
     flow_started = time.perf_counter()
     if len(sys.argv) > 1:
         audio_path = sys.argv[1].strip().strip('"')

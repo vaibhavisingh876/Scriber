@@ -150,7 +150,7 @@ def main():
     host = os.getenv("HOST", "127.0.0.1")
     server = ThreadingHTTPServer((host, port), Handler)
     shown_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
-    log(f"Meeting Summarizer UI: http://{shown_host}:{port}")
+    log(f"Scriber UI: http://{shown_host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
