@@ -10,21 +10,21 @@ print("=== Meeting Summarizer ===")
 audio_path = input("Enter your audio file path (mp3, wav, m4a, webm, mp4 etc.):\n> ").strip().strip('"')
 
 if not os.path.isfile(audio_path):
-    print(f"\n❌ Audio file not found: {audio_path}")
+    print(f"\n[ERROR] Audio file not found: {audio_path}")
     raise SystemExit(1)
 
 print("\n[STEP 1] Transcribing audio... please wait...")
 transcript = transcribe_audio(audio_path)
 
-print("\n[STEP 2] Generating meeting minutes via Gemini API...")  # or OpenAI if you change
+print("\n[STEP 2] Generating meeting minutes via Groq API...")
 minutes = generate_meeting_minutes(transcript)
 
 print("\n[STEP 3] Saving meeting minutes as Markdown...")
 try:
     md_path = minutes_to_markdown(minutes)
-    print(f"\n✅ Meeting minutes saved as Markdown: {md_path}")
+    print(f"\n[DONE] Meeting minutes saved as Markdown: {md_path}")
 except Exception as e:
-    print(f"\n❌ Failed to save markdown: {e}")
+    print(f"\n[ERROR] Failed to save markdown: {e}")
 
 print("\n===== MEETING MINUTES =====\n")
 print(minutes)
