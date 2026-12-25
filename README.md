@@ -47,5 +47,4 @@ src/
   summarizer_gpt.py    # Gemini summary (structured JSON)
   markdown_exporter.py # Markdown output
   utils.py             # Transcript cleaning helper
-audio/                 # Sample audio files
 ```
