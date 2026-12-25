@@ -44,6 +44,14 @@ python src/main.py [path/to/audio.mp3]
 - Saves `<title>_<timestamp>.md` in the current folder, including a timestamped full transcript.
 - Re-running on the same audio/config serves transcript and summary from cache in ~0s.
 
+## Minimal Web UI
+
+```bash
+python src/web.py
+```
+
+Open **http://127.0.0.1:8000** and upload an audio file (click or drag & drop). It uses the same pipeline and shows the generated minutes below; no signup, no database, no extra framework. Uploads are processed in a temporary folder and deleted after the request. Set `PORT` to change the port.
+
 ## How it works (points to defend)
 
 ### 1. Chunked speech-to-text (`src/audio.py`, `src/stt_whisper.py`)
@@ -89,12 +97,13 @@ python src/main.py [path/to/audio.mp3]
 - `response_format={"type": "json_object"}` is used, with a tolerant parser that strips code fences/prose and normalizes missing or malformed fields (`action_items` always `{task, owner, due}`).
 - Why: avoids truncating long meetings and stays within Groq free-tier token limits while still using LLM reasoning for the final merge.
 
-### 6. Robust CLI and Markdown (`src/main.py`, `src/markdown_exporter.py`)
+### 6. Robust CLI, minimal web UI and Markdown (`src/main.py`, `src/web.py`, `src/markdown_exporter.py`)
 
-- Works with `python src/main.py audio.m4a` or interactive input.
+- CLI: `python src/main.py audio.m4a` or interactive input.
+- Web: `python src/web.py` serves one HTML page with a file upload box (click or drag & drop); selecting a file POSTs it to `/api/summarize`, runs the same pipeline and reveals the result card below. No auth/signup/database/frontend framework; stdlib `ThreadingHTTPServer` + ~20-line multipart parser; upload saved in a temp dir and deleted after request.
 - Per-step timings, chunk progress, cache-hit and retry logs make behavior observable.
 - Windows-safe console output (`errors="replace"`); no emoji prints that crash legacy cp1252 consoles.
-- Markdown contains Attendees, Summary, Decisions, Action Items and timestamped Full Transcript.
+- Markdown contains Attendees, Summary, Decisions, Action Items and timestamped Full Transcript. Same `render_markdown()` is shared by CLI file export and web response.
 
 ## Environment options
 
@@ -114,6 +123,7 @@ python src/main.py [path/to/audio.mp3]
 | `CACHE_DIR` | `~/.cache/meeting_summarizer` | Cache location |
 | `NO_CACHE` | unset | Set `1` to disable caching |
 | `FFMPEG_BIN` | bundled `imageio-ffmpeg` | Custom ffmpeg executable path |
+| `PORT` | `8000` | Port for `src/web.py` UI |
 
 ## Tradeoffs / limitations
 

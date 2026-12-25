@@ -9,16 +9,8 @@ def _format_ts(seconds) -> str:
     return f"{hours:d}:{minutes:02d}:{secs:02d}" if hours else f"{minutes:02d}:{secs:02d}"
 
 
-def minutes_to_markdown(minutes_obj, output_dir="."):
-    """
-    Save meeting minutes to markdown file.
-    """
+def render_markdown(minutes_obj) -> str:
     title = minutes_obj.get("title") or "Meeting Minutes"
-    safe_title = "".join(c for c in title if c.isalnum() or c in (" ", "-", "_")).strip() or "Meeting Minutes"
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M")
-    filename = f"{safe_title}_{timestamp}.md"
-    out_path = os.path.join(output_dir, filename)
-
     md = []
     md.append(f"# {title}\n")
     md.append(f"_Generated: {datetime.datetime.now().isoformat()}_\n")
@@ -53,8 +45,20 @@ def minutes_to_markdown(minutes_obj, output_dir="."):
     else:
         md.append(minutes_obj.get("_transcript", ""))
     md.append("\n```\n")
+    return "\n".join(md)
+
+
+def minutes_to_markdown(minutes_obj, output_dir="."):
+    """
+    Save meeting minutes to markdown file.
+    """
+    title = minutes_obj.get("title") or "Meeting Minutes"
+    safe_title = "".join(c for c in title if c.isalnum() or c in (" ", "-", "_")).strip() or "Meeting Minutes"
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M")
+    filename = f"{safe_title}_{timestamp}.md"
+    out_path = os.path.join(output_dir, filename)
 
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(md))
+        f.write(render_markdown(minutes_obj))
 
     return out_path
